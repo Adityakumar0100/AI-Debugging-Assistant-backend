@@ -22,6 +22,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 public class DebugMindApplication {
 
     public static void main(String[] args) {
+
         SpringApplication.run(DebugMindApplication.class, args);
+        System.out.println("Server Running...");
     }
 }

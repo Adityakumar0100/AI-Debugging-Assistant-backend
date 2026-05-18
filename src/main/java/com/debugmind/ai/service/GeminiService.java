@@ -34,21 +34,21 @@ import java.util.Map;
 public class GeminiService {
 
     private static final String GEMINI_API_BASE =
-        "https://generativelanguage.googleapis.com/v1beta/models/";
+            "https://generativelanguage.googleapis.com/v1beta/models/";
 
     @Value("${GEMINI_API_KEY:}")
     private String apiKey;
 
-    @Value("${ai.gemini.model:gemini-1.5-flash}")
+    @Value("${ai.gemini.model:gemini-2.0-flash}")
     private String model;
 
     @Value("${ai.timeout-seconds:60}")
     private int timeoutSeconds;
 
-    @Value("${ai.openai.max-tokens:4096}")
+    @Value("${ai.gemini.max-tokens:4096}")
     private int maxTokens;
 
-    @Value("${ai.openai.temperature:0.3}")
+    @Value("${ai.gemini.temperature:0.3}")
     private double temperature;
 
     private OkHttpClient httpClient;
@@ -57,10 +57,10 @@ public class GeminiService {
     @PostConstruct
     public void init() {
         this.httpClient = new OkHttpClient.Builder()
-            .connectTimeout(Duration.ofSeconds(30))
-            .readTimeout(Duration.ofSeconds(timeoutSeconds))
-            .writeTimeout(Duration.ofSeconds(30))
-            .build();
+                .connectTimeout(Duration.ofSeconds(30))
+                .readTimeout(Duration.ofSeconds(timeoutSeconds))
+                .writeTimeout(Duration.ofSeconds(30))
+                .build();
 
         if (isConfigured()) {
             log.info("✅ Gemini ready | model: {} (free tier)", model);
@@ -130,14 +130,14 @@ public class GeminiService {
             String json = objectMapper.writeValueAsString(requestBody);
 
             Request req = new Request.Builder()
-                .url(url)
-                .post(RequestBody.create(json, MediaType.parse("application/json")))
-                .addHeader("Content-Type", "application/json")
-                .addHeader("User-Agent",   "DebugMind-AI/1.0")
-                .build();
+                    .url(url)
+                    .post(RequestBody.create(json, MediaType.parse("application/json")))
+                    .addHeader("Content-Type", "application/json")
+                    .addHeader("User-Agent",   "DebugMind-AI/1.0")
+                    .build();
 
             log.debug("Gemini request | model={} | history={} turns",
-                model, history != null ? history.size() : 0);
+                    model, history != null ? history.size() : 0);
 
             try (Response response = httpClient.newCall(req).execute()) {
                 String body = response.body() != null ? response.body().string() : "";
@@ -153,24 +153,24 @@ public class GeminiService {
                 // Handle safety-blocked responses
                 if (candidates == null || candidates.isEmpty()) {
                     String blockReason = parsed.path("promptFeedback")
-                                               .path("blockReason").asText("");
+                            .path("blockReason").asText("");
                     if (!blockReason.isBlank()) {
                         return "⚠️ Gemini flagged this content (" + blockReason + "). " +
-                               "Try rephrasing your request.";
+                                "Try rephrasing your request.";
                     }
                     return "❌ Gemini returned an empty response. Please try again.";
                 }
 
                 String text = candidates.get(0)
-                    .path("content").path("parts").path(0).path("text").asText("");
+                        .path("content").path("parts").path(0).path("text").asText("");
 
                 // Log token usage
                 JsonNode usage = parsed.get("usageMetadata");
                 if (usage != null) {
                     log.info("Gemini tokens | prompt={} | output={} | total={}",
-                        usage.path("promptTokenCount").asInt(),
-                        usage.path("candidatesTokenCount").asInt(),
-                        usage.path("totalTokenCount").asInt());
+                            usage.path("promptTokenCount").asInt(),
+                            usage.path("candidatesTokenCount").asInt(),
+                            usage.path("totalTokenCount").asInt());
                 }
 
                 return text.isBlank() ? "❌ Gemini returned empty text. Please try again." : text;
@@ -189,7 +189,7 @@ public class GeminiService {
 
     public boolean isConfigured() {
         return apiKey != null && !apiKey.isBlank()
-            && !apiKey.equals("your_gemini_api_key_here");
+                && !apiKey.equals("your_gemini_api_key_here");
     }
 
     public String getModel() { return model; }
@@ -197,9 +197,9 @@ public class GeminiService {
     private void validateApiKey() {
         if (!isConfigured()) {
             throw new RuntimeException(
-                "GEMINI_API_KEY not set.\n" +
-                "Get a FREE key at: https://aistudio.google.com/app/apikey\n" +
-                "Then add it to backend/secrets.properties"
+                    "GEMINI_API_KEY not set.\n" +
+                            "Get a FREE key at: https://aistudio.google.com/app/apikey\n" +
+                            "Then add it to backend/secrets.properties"
             );
         }
     }
