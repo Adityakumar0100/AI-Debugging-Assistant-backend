@@ -34,7 +34,7 @@ logs/
 application-secret.properties
 application-prod.properties
 secrets.properties
-system.properties
+
 
 # =========================================
 # Runtime upload folders

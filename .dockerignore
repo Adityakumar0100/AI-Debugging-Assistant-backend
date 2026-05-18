@@ -1,0 +1,10 @@
+# ── Exclude these from Docker build context ──────────────────
+# Speeds up build by not sending unnecessary files to Docker
+
+target/
+*.iml
+.idea/
+.mvn/
+secrets.properties
+*.log
+.DS_Store
