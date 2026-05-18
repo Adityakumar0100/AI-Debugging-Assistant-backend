@@ -55,21 +55,21 @@ public class DebugService {
      */
     public DebugResponse analyze(DebugRequest request, String userId) {
         log.info("🔍 Analyzing code | user={} | lang={} | mode={}",
-            userId, request.getLanguage(), request.getAiMode());
+                userId, request.getLanguage(), request.getAiMode());
 
         // ── Step 1: Build AI prompts ────────────────────────────────────────
         String systemPrompt = promptBuilder.buildSystemPrompt(
-            request.getAiMode(),
-            request.getExplainLevel()
+                request.getAiMode(),
+                request.getExplainLevel()
         );
 
         String userPrompt = promptBuilder.buildUserPrompt(
-            request.getCode(),
-            request.getErrorMessage(),
-            request.getLanguage(),
-            request.getAiMode(),
-            request.getExplainLevel(),
-            request.getFileNames()
+                request.getCode(),
+                request.getErrorMessage(),
+                request.getLanguage(),
+                request.getAiMode(),
+                request.getExplainLevel(),
+                request.getFileNames()
         );
 
         // ── Step 2: Get conversation history for follow-up messages ─────────
@@ -78,8 +78,8 @@ public class DebugService {
 
         if (request.getSessionId() != null) {
             existingSession = sessionRepository
-                .findByIdAndUserId(request.getSessionId(), userId)
-                .orElse(null);
+                    .findByIdAndUserId(request.getSessionId(), userId)
+                    .orElse(null);
 
             if (existingSession != null) {
                 // Convert MongoDB messages to OpenAI format
@@ -113,32 +113,28 @@ public class DebugService {
 
         // Clean the response: remove the metadata lines we extracted
         String cleanResponse = aiResponse
-            .replaceAll("CONFIDENCE:\\s*\\d+\\s*", "")
-            .replaceAll("SEVERITY:\\s*(low|medium|high|critical)\\s*", "")
-            .trim();
+                .replaceAll("CONFIDENCE:\\s*\\d+\\s*", "")
+                .replaceAll("SEVERITY:\\s*(low|medium|high|critical)\\s*", "")
+                .trim();
 
         // ── Step 5: Save/update session in MongoDB ──────────────────────────
         DebugSession session;
 
         // User message to save
         DebugSession.Message userMessage = DebugSession.Message.builder()
-            .role("user")
-            .content(userPrompt)
-            .aiMode(request.getAiMode())
-            .aiProvider(aiProviderRouter.getActiveProvider())
-            .aiModel(aiProviderRouter.getActiveModel())
-            .build();
+                .role("user")
+                .content(userPrompt)
+                .aiMode(request.getAiMode())
+                .build();
 
         // AI response message to save
         DebugSession.Message assistantMessage = DebugSession.Message.builder()
-            .role("assistant")
-            .content(cleanResponse)
-            .aiMode(request.getAiMode())
-            .aiProvider(aiProviderRouter.getActiveProvider())
-            .aiModel(aiProviderRouter.getActiveModel())
-            .confidence(confidence)
-            .severity(severity)
-            .build();
+                .role("assistant")
+                .content(cleanResponse)
+                .aiMode(request.getAiMode())
+                .confidence(confidence)
+                .severity(severity)
+                .build();
 
         if (existingSession != null) {
             // Add to existing session (follow-up message)
@@ -152,19 +148,17 @@ public class DebugService {
             messages.add(assistantMessage);
 
             session = DebugSession.builder()
-                .userId(userId)
-                .summary(summary != null ? summary.trim() : "Debug Session — " + request.getLanguage())
-                .language(request.getLanguage())
-                .aiMode(request.getAiMode())
-            .aiProvider(aiProviderRouter.getActiveProvider())
-            .aiModel(aiProviderRouter.getActiveModel())
-                .explainLevel(request.getExplainLevel())
-                .code(request.getCode())
-                .errorMessage(request.getErrorMessage())
-                .messages(messages)
-                .severity(severity)
-                .confidenceScore(confidence)
-                .build();
+                    .userId(userId)
+                    .summary(summary != null ? summary.trim() : "Debug Session — " + request.getLanguage())
+                    .language(request.getLanguage())
+                    .aiMode(request.getAiMode())
+                    .explainLevel(request.getExplainLevel())
+                    .code(request.getCode())
+                    .errorMessage(request.getErrorMessage())
+                    .messages(messages)
+                    .severity(severity)
+                    .confidenceScore(confidence)
+                    .build();
 
             session = sessionRepository.save(session);
         }
@@ -174,17 +168,17 @@ public class DebugService {
 
         // ── Step 7: Build and return response ───────────────────────────────
         return DebugResponse.builder()
-            .sessionId(session.getId())
-            .response(cleanResponse)
-            .summary(summary)
-            .severity(severity)
-            .confidence(confidence)
-            .language(request.getLanguage())
-            .aiMode(request.getAiMode())
-            .aiProvider(aiProviderRouter.getActiveProvider())
-            .aiModel(aiProviderRouter.getActiveModel())
-            .timestamp(Instant.now())
-            .build();
+                .sessionId(session.getId())
+                .response(cleanResponse)
+                .summary(summary)
+                .severity(severity)
+                .confidence(confidence)
+                .language(request.getLanguage())
+                .aiMode(request.getAiMode())
+                .aiProvider(aiProviderRouter.getActiveProvider())
+                .aiModel(aiProviderRouter.getActiveModel())
+                .timestamp(Instant.now())
+                .build();
     }
 
     /**
@@ -200,24 +194,24 @@ public class DebugService {
 
         // Save as a session
         DebugSession session = DebugSession.builder()
-            .userId(userId)
-            .summary("GitHub Analysis: " + githubUrl)
-            .language("multiple")
-            .aiMode("debug")
-            .githubUrl(githubUrl)
-            .messages(List.of(
-                DebugSession.Message.builder().role("assistant").content(aiResponse).build()
-            ))
-            .build();
+                .userId(userId)
+                .summary("GitHub Analysis: " + githubUrl)
+                .language("multiple")
+                .aiMode("debug")
+                .githubUrl(githubUrl)
+                .messages(List.of(
+                        DebugSession.Message.builder().role("assistant").content(aiResponse).build()
+                ))
+                .build();
 
         session = sessionRepository.save(session);
 
         return DebugResponse.builder()
-            .sessionId(session.getId())
-            .response(aiResponse)
-            .summary("GitHub Repository Analysis")
-            .timestamp(Instant.now())
-            .build();
+                .sessionId(session.getId())
+                .response(aiResponse)
+                .summary("GitHub Repository Analysis")
+                .timestamp(Instant.now())
+                .build();
     }
 
     /**
@@ -225,19 +219,19 @@ public class DebugService {
      */
     public DebugResponse chat(String sessionId, String userMessage, String userId) {
         DebugSession session = sessionRepository.findByIdAndUserId(sessionId, userId)
-            .orElseThrow(() -> new RuntimeException("Session not found"));
+                .orElseThrow(() -> new RuntimeException("Session not found"));
 
         String systemPrompt = promptBuilder.buildSystemPrompt(session.getAiMode(), session.getExplainLevel());
         String followUp     = promptBuilder.buildFollowUpPrompt(userMessage);
 
         // Build history from session messages
         List<Map<String, String>> history = session.getMessages().stream()
-            .map(msg -> {
-                Map<String, String> m = new HashMap<>();
-                m.put("role",    msg.getRole());
-                m.put("content", msg.getContent());
-                return m;
-            }).toList();
+                .map(msg -> {
+                    Map<String, String> m = new HashMap<>();
+                    m.put("role",    msg.getRole());
+                    m.put("content", msg.getContent());
+                    return m;
+                }).toList();
 
         String aiResponse = aiProviderRouter.chat(systemPrompt, followUp, history);
 
@@ -247,10 +241,10 @@ public class DebugService {
         sessionRepository.save(session);
 
         return DebugResponse.builder()
-            .sessionId(sessionId)
-            .response(aiResponse)
-            .timestamp(Instant.now())
-            .build();
+                .sessionId(sessionId)
+                .response(aiResponse)
+                .timestamp(Instant.now())
+                .build();
     }
 
     /**
@@ -258,7 +252,7 @@ public class DebugService {
      */
     public String shareSession(String sessionId, String userId) {
         DebugSession session = sessionRepository.findByIdAndUserId(sessionId, userId)
-            .orElseThrow(() -> new RuntimeException("Session not found"));
+                .orElseThrow(() -> new RuntimeException("Session not found"));
 
         if (session.getShareToken() == null) {
             session.setShareToken(UUID.randomUUID().toString().replace("-", "").substring(0, 12));
